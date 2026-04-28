@@ -6,7 +6,7 @@
 - Tailwind CSS setup.
 - Basic project structure.
 - Initial documentation.
-- Dexie database setup.
+- Firebase Firestore database setup.
 
 ## v0.2.0 - Song Library
 
