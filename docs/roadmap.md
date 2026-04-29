@@ -1,6 +1,7 @@
 # Roadmap
 
 ## v0.1.0 - Project Setup
+Status: Completed
 
 - React + Vite + TypeScript setup.
 - Tailwind CSS setup.
@@ -9,6 +10,7 @@
 - Firebase Firestore database setup.
 
 ## v0.2.0 - Song Library
+Status: In progress
 
 - List songs.
 - Create songs.
@@ -17,6 +19,7 @@
 - Search songs.
 
 ## v0.3.0 - Chord Editor
+Status: In progress
 
 - Add song sections.
 - Add lyrics.
@@ -24,6 +27,7 @@
 - Render songs in chord sheet format.
 
 ## v0.4.0 - Transposition
+Status: In progress
 
 - Transpose chords.
 - Change current key.

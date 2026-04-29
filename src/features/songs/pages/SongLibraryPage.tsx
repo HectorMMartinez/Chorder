@@ -1,12 +1,8 @@
 import { useSongs } from '../hooks/useSongs';
 import { SongView } from '../components/SongView';
-import type { Song } from '../../../types/song';
-import { transposeKey } from '../../../utils/transposeKey';
-import { useState } from 'react';
 
 export function SongLibraryPage() {
   const { songs, isLoading, createSong, deleteSong, updateSong, } = useSongs();
-  const [semitones, setSemitones] = useState(0);
 
   async function handleAddSong() {
     await createSong({
@@ -34,59 +30,6 @@ export function SongLibraryPage() {
       ],
     });
   }
-
-  const demoSong: Song = {
-    id: 'demo-song',
-    title: 'Digno eres tú',
-    artist: 'Demo',
-    originalKey: 'G',
-    currentKey: 'A',
-    createdAt: Date.now(),
-    updatedAt: Date.now(),
-    sections: [
-      {
-        id: 'verse-1',
-        name: 'Verso 1',
-        lines: [
-          {
-            lyrics: 'Digno eres tú Señor',
-            chords: [
-              { chord: 'G', index: 0 },
-              { chord: 'D', index: 6 },
-              { chord: 'Em', index: 13 },
-            ],
-          },
-          {
-            lyrics: 'Toda gloria es para ti',
-            chords: [
-              { chord: 'C', index: 0 },
-              { chord: 'G/B', index: 5 },
-              { chord: 'D', index: 16 },
-            ],
-          },
-        ],
-      },
-      {
-        id: 'chorus',
-        name: 'Coro',
-        lines: [
-          {
-            lyrics: 'Santo, santo, santo',
-            chords: [
-              { chord: 'Cadd9', index: 0 },
-              { chord: 'D/F#', index: 7 },
-              { chord: 'G', index: 14 },
-            ],
-          },
-        ],
-      },
-    ],
-  };
-
-  const currentKey = transposeKey(
-  demoSong.originalKey || 'C',
-  semitones
-);
   return (
     <main className="min-h-screen bg-slate-950 p-6 text-white">
       <h1 className="text-3xl font-bold">Chorder</h1>
@@ -97,35 +40,14 @@ export function SongLibraryPage() {
       >
         Add Song
       </button>
-      <div className="mt-4 flex items-center gap-3">
-        <span className="text-sm text-slate-300">
-          Key: {currentKey}
-        </span>
-
-        <button
-          onClick={() => setSemitones((prev) => prev - 1)}
-          className="rounded bg-slate-700 px-2 py-1"
-        >
-          -
-        </button>
-
-        <button
-          onClick={() => setSemitones((prev) => prev + 1)}
-          className="rounded bg-slate-700 px-2 py-1"
-        >
-          +
-        </button>
-
-        <button
-          onClick={() => setSemitones(0)}
-          className="rounded bg-red-500 px-2 py-1 text-black"
-        >
-          Reset
-        </button>
-      </div>
-      <div className="mt-8">
-        <SongView song={demoSong} semitones={semitones} />
-      </div>
+      <div className="mt-8 space-y-6">
+      {songs.map((song) => (
+        <SongView
+          key={song.id}
+          song={song}
+        />
+      ))}
+    </div>
 
       {isLoading && <p className="mt-4">Loading...</p>}
 
