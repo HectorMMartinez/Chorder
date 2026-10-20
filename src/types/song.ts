@@ -11,16 +11,11 @@ export interface Song {
 
 export interface SongSection {
   id: string;
-  name: string; // "Verso", "Coro", "Intro" etc
+  name: string;
   lines: SongLine[];
 }
 
 export interface SongLine {
+  chordText?: string;
   lyrics: string;
-  chords: ChordPosition[];
-}
-
-export interface ChordPosition {
-  chord: string;
-  index: number; // posición dentro del texto
 }

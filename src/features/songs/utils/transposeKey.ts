@@ -13,15 +13,16 @@ const NOTES = [
   'B',
 ];
 
+function normalizeIndex(index: number) {
+  return ((index % 12) + 12) % 12;
+}
+
 export function transposeKey(key: string, semitones: number) {
   const index = NOTES.indexOf(key);
 
   if (index === -1) return key;
 
-  let newIndex = index + semitones;
-
-  if (newIndex < 0) newIndex += 12;
-  if (newIndex >= 12) newIndex -= 12;
+  const newIndex = normalizeIndex(index + semitones);
 
   return NOTES[newIndex];
 }

@@ -1,45 +1,49 @@
 import { useEffect, useState } from 'react';
 import {
-  collection,
   addDoc,
+  collection,
   deleteDoc,
   doc,
   onSnapshot,
-  query,
   orderBy,
+  query,
+  updateDoc,
 } from 'firebase/firestore';
 import { db } from '../../../config/firebase';
-import { updateDoc } from 'firebase/firestore';
 import type { Song } from '../../../types/song';
+
+type CreateSongInput = Omit<Song, 'id' | 'createdAt' | 'updatedAt'>;
 
 export function useSongs() {
   const [songs, setSongs] = useState<Song[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    const q = query(
+    const songsQuery = query(
       collection(db, 'songs'),
       orderBy('updatedAt', 'desc')
     );
 
-    const unsubscribe = onSnapshot(q, (snapshot) => {
-      const data: Song[] = snapshot.docs.map((doc) => ({
-        id: doc.id,
-        ...(doc.data() as Omit<Song, 'id'>),
+    const unsubscribe = onSnapshot(songsQuery, (snapshot) => {
+      const songsData: Song[] = snapshot.docs.map((document) => ({
+        id: document.id,
+        ...(document.data() as Omit<Song, 'id'>),
       }));
 
-      setSongs(data);
+      setSongs(songsData);
       setIsLoading(false);
     });
 
     return () => unsubscribe();
   }, []);
 
-  async function createSong(song: Omit<Song, 'id'>) {
+  async function createSong(song: CreateSongInput) {
+    const now = Date.now();
+
     await addDoc(collection(db, 'songs'), {
       ...song,
-      createdAt: Date.now(),
-      updatedAt: Date.now(),
+      createdAt: now,
+      updatedAt: now,
     });
   }
 

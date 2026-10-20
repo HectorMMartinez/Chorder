@@ -1,85 +1,137 @@
+import { useState } from 'react';
 import { useSongs } from '../hooks/useSongs';
 import { SongView } from '../components/SongView';
+import { SongEditor } from '../components/SongEditor';
 
 export function SongLibraryPage() {
-  const { songs, isLoading, createSong, deleteSong, updateSong, } = useSongs();
+  const { songs, isLoading, createSong, updateSong, deleteSong } = useSongs();
 
-  async function handleAddSong() {
-    await createSong({
-      title: 'Canción completa',
-      artist: 'Demo',
-      originalKey: 'G',
-      currentKey: 'G',
-      createdAt: Date.now(),
-      updatedAt: Date.now(),
-      sections: [
-        {
-          id: crypto.randomUUID(),
-          name: 'Verso',
-          lines: [
-            {
-              lyrics: 'Digno eres tú Señor',
-              chords: [
-                { chord: 'G', index: 0 },
-                { chord: 'D', index: 6 },
-                { chord: 'Em', index: 13 },
-              ],
-            },
-          ],
-        },
-      ],
-    });
-  }
+  const [searchTerm, setSearchTerm] = useState('');
+  const [showEditor, setShowEditor] = useState(false);
+  const [selectedSongId, setSelectedSongId] = useState<string | null>(null);
+
+  const filteredSongs = songs.filter((song) => {
+    const search = searchTerm.toLowerCase();
+
+    return (
+      song.title.toLowerCase().includes(search) ||
+      song.artist?.toLowerCase().includes(search)
+    );
+  });
+
   return (
     <main className="min-h-screen bg-slate-950 p-6 text-white">
-      <h1 className="text-3xl font-bold">Chorder</h1>
+      <section className="mx-auto max-w-5xl">
+        <header>
+          <h1 className="text-3xl font-bold">Chorder</h1>
+          <p className="mt-2 text-sm text-slate-400">
+            Your personal chord library.
+          </p>
+        </header>
 
-      <button
-        onClick={handleAddSong}
-        className="mt-4 rounded-lg bg-emerald-500 px-4 py-2 text-black"
-      >
-        Add Song
-      </button>
-      <div className="mt-8 space-y-6">
-      {songs.map((song) => (
-        <SongView
-          key={song.id}
-          song={song}
-        />
-      ))}
-    </div>
-
-      {isLoading && <p className="mt-4">Loading...</p>}
-
-      <ul className="mt-6 space-y-2">
-        {songs.map((song) => (
-          <li
-            key={song.id}
-            className="flex items-center justify-between rounded-lg bg-slate-800 p-3"
+        {/* Add Song */}
+        <div className="mt-8">
+          <button
+            onClick={() => setShowEditor((prev) => !prev)}
+            className="rounded-full bg-emerald-500 px-4 py-2 font-medium text-slate-950 hover:bg-emerald-400"
           >
-            <div>
-              <p className="font-semibold">{song.title}</p>
-              <p className="text-sm text-slate-400">{song.artist}</p>
-            </div>
+            {showEditor ? 'Close form' : 'Add Song'}
+          </button>
 
-            <button
-              onClick={() => deleteSong(song.id)}
-              className="text-red-400"
-            >
-              Delete
-            </button>
-            <button
-                onClick={() =>
-                  updateSong(song.id, {
-                    title: song.title + ' (editado)',
-                  })
-                }
-              >
-                Edit
-            </button>
-          </li>
-        ))}
-      </ul>
+          {showEditor && (
+            <SongEditor
+              onCreateSong={async (song) => {
+                await createSong(song);
+                setShowEditor(false);
+              }}
+            />
+          )}
+        </div>
+
+        {/* Search */}
+        <div className="mt-6">
+          <input
+            value={searchTerm}
+            onChange={(event) => setSearchTerm(event.target.value)}
+            placeholder="Search by song or artist..."
+            className="w-full rounded-xl bg-slate-900 px-4 py-3 text-white outline-none ring-1 ring-slate-800 focus:ring-emerald-400"
+          />
+        </div>
+
+        {/* Loading */}
+        {isLoading && (
+          <p className="mt-8 text-slate-400">Loading songs...</p>
+        )}
+
+        {/* No songs */}
+        {!isLoading && songs.length === 0 && (
+          <div className="mt-8 rounded-2xl border border-dashed border-slate-700 p-6 text-center text-slate-400">
+            No songs yet. Create your first song.
+          </div>
+        )}
+
+        {/* No results */}
+        {!isLoading && songs.length > 0 && filteredSongs.length === 0 && (
+          <div className="mt-8 rounded-2xl border border-dashed border-slate-700 p-6 text-center text-slate-400">
+            No songs found for "{searchTerm}".
+          </div>
+        )}
+
+        {/* Song cards */}
+        {!isLoading && filteredSongs.length > 0 && (
+          <div className="mt-8 space-y-4">
+            {filteredSongs.map((song) => {
+              const isSelected = selectedSongId === song.id;
+
+              return (
+                <div
+                  key={song.id}
+                  className="rounded-2xl border border-slate-800 bg-slate-900"
+                >
+                  <button
+                    onClick={() =>
+                      setSelectedSongId((current) =>
+                        current === song.id ? null : song.id
+                      )
+                    }
+                    className="flex w-full items-center justify-between p-5 text-left"
+                  >
+                    <div>
+                      <h2 className="text-xl font-semibold text-white">
+                        {song.title}
+                      </h2>
+
+                      {song.artist && (
+                        <p className="mt-1 text-sm text-slate-400">
+                          {song.artist}
+                        </p>
+                      )}
+
+                      <p className="mt-2 text-sm text-emerald-300">
+                        Key: {song.originalKey || 'N/A'}
+                      </p>
+                    </div>
+
+                    <span className="text-slate-400">
+                      {isSelected ? 'Close' : 'Open'}
+                    </span>
+                  </button>
+
+                  {isSelected && (
+                    <div className="border-t border-slate-800 p-5">
+                      <SongView
+                        song={song}
+                        onUpdateSong={updateSong}
+                        onDeleteSong={deleteSong}
+                      />
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </section>
     </main>
   );
 }
